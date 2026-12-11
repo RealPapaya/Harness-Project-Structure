@@ -2,8 +2,8 @@
 <!-- 中文摘要：共用正本的目錄地圖。三個 harness 的薄索引都路由到這裡。
      Last updated 行由每次修改正本的 session 更新。 -->
 
-Last updated: 2026-12-11 (added on-demand `writing.md`: rules for prose a
-human will read, distilled from Addy Osmani's writing post)
+Last updated: 2026-12-11 (added on-demand `writing.md`: rules for text that
+speaks for Morris, distilled from Addy Osmani's writing post)
 
 This directory is the single source of truth for how AI agents work for Morris
 across Claude Code, Codex CLI, and Hermes. Harness instruction files are thin
@@ -24,7 +24,7 @@ drift — fix per maintenance.md §4 (Anti-drift checks).
 | `maintenance.md` | you are about to edit any instruction/memory/institution file |
 | `diagnosis.md` | the session feels wasteful, drifting, or error-prone |
 | `lessons.md` | you hit a machine/tooling error, or before batch file operations |
-| `writing.md` | you are writing prose a human will read: README, docs, PR description, resume, post, report |
+| `writing.md` | you are writing text that speaks for Morris: report, email, resume, public post, README/PR under his name |
 | `letter.md` | once, if you want the founding session's context and caveats |
 
 ## Harness thin indexes (routers → here)

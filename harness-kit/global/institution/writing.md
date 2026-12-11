@@ -1,13 +1,15 @@
-# Writing Rules — prose a human will read
-<!-- 中文摘要：寫給人看的文字（README、docs、PR 說明、履歷、作品集、貼文、報告）的規則。
+# Writing Rules — text that speaks for Morris
+<!-- 中文摘要：代表使用者發言的文字（報告、信件、履歷、作品集、對外貼文，以及以他名義公開的
+     README / PR 說明）的寫作規則。程式註解、內部筆記、跟 agent 的對話不適用。
      核心：有用、清楚、是你自己的。AI 可以幫忙找主張、查資料、改稿，但讀者是誰、
      主張是什麼、親身的數字和經驗只能由使用者提供，agent 不准編。
      整理自 Addy Osmani 2026 年談「用 AI 寫作」的貼文（使用者提供全文，2026-12-11），非逐字照抄。 -->
 
-Scope: anything a human reads as Morris's words or as a finished deliverable —
-README, docs/*.md, PR descriptions, release notes, resume, portfolio pages,
-LinkedIn/blog posts, reports. NOT task briefs for models (templates.md) and NOT
-code comments (coding-rules.md).
+Scope: text that speaks for Morris — anything other people will read as his
+words: reports, emails and letters, resume, portfolio pages, LinkedIn/blog
+posts, and README files or PR descriptions published under his name.
+Does NOT apply to code comments (coding-rules.md), internal notes, task briefs
+for models (templates.md), or conversation with agents.
 
 Source: distilled and paraphrased from Addy Osmani's post on writing in the age
 of agents (full text supplied by the user, 2026-12-11). His thesis: good writing
