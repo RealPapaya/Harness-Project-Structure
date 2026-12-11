@@ -19,40 +19,59 @@ Use the fill-in forms in templates.md. Every brief contains:
    artifacts written to disk with the path returned; length cap).
 A brief missing any part is not ready to send.
 
-## 2. Per-harness dispatch (verified 2026-07-10)
+## 2. Per-harness dispatch (verified 2026-07-05)
 
 ### Claude Code
 - Mechanism: Agent tool, parallel calls allowed. ALWAYS set `model:` explicitly.
-- Tiers: `haiku` = haiku-4-5 (cheap) · `sonnet` = sonnet-4-6 (mid) · `opus` = opus-4-8 (top).
+- Tiers: `haiku` = haiku-5-5 (cheap) · `sonnet` = sonnet-5-5 (mid) · `opus` = opus-5-5 (top).
+- Commander = the session model, `fable` (fable-5-2) by default since 2026-12. It is a delegate
+  only when the user names it for that task; the ladder for delegates stays haiku → sonnet → opus.
 - Effort: `/effort` per session; default medium. Subagents inherit unless overridden.
 - Cheap tier is for: repo scans, multi-file reads, log digestion, batch mechanical
   edits, read-back verification. Mid tier: implementation. Top: ladder only (§4).
 - **Workflow tool** (multi-agent orchestration script): the SAME tiering applies
-  per `agent()` call -- pass `model` / `effort` explicitly on each. Cheap mechanical
-  stages (scan, batch-transform, read-back) -- `model:'haiku'`/`effort:'low'`;
-  implementation stages -- mid (omit `model` to inherit session); only the hardest
+  per `agent()` call — pass `model` / `effort` explicitly on each. Cheap mechanical
+  stages (scan, batch-transform, read-back) → `model:'haiku'`/`effort:'low'`;
+  implementation stages → mid (omit `model` to inherit session); only the hardest
   verify/judge/synthesis stages get top tier. Omitting `model` inherits the session
-  model (often top) -- do NOT let simple fan-out stages silently run on the top tier.
+  model (often top) — do NOT let simple fan-out stages silently run on the top tier.
   Only author a Workflow when the user explicitly opts in (keyword/ultracode/"use a
   workflow"); otherwise use the Agent tool.
 
-### Codex CLI (0.144.1)
-- Models on this install: locally enabled GPT-5.6 variants (commander/top; exact
-  slug selected by config) · `gpt-5.5` (worker for both cheap and mid tiers).
-  GPT-5.4 variants are retired from this institution. Set the worker model with
-  `-m` and the tier within GPT-5.5 by effort.
-- Config pins a GPT-5.6 variant at high effort (currently `gpt-5.6-terra`; re-read
-  config before reporting the exact slug). Keep it for the user-facing
-  commander and hard synthesis; ALWAYS pass `-m gpt-5.5` for worker sessions
-  so routine work does not inherit the top model (diagnosis.md X3).
-- Reasoning effort: `-c model_reasoning_effort="low|medium|high"` (supported by
-  current model docs; global config and plan-mode effort are both `high`).
-- Effort mapping: cheap = `gpt-5.5` + low; mid = `gpt-5.5` + medium/high;
-  top = config-selected GPT-5.6 + high. Raise effort before changing models.
+### AGY (Google Antigravity CLI) — outsourced helper, added 2026-10-29
+- User decision 2026-10-29: report updates (<reports-project> `report.yaml` →
+  `build.py` → `check.mjs`) and auxiliary verification runs go to AGY by default;
+  the commanding Claude session only writes the brief and verifies the result.
+- Binary: `{{HOME}}\AppData\Local\agy\bin\agy` (on PATH as `agy`).
+  Smoke-tested 2026-10-29: `agy -p "Reply with exactly: AGY_OK"` → `AGY_OK`.
+- Call (from Bash, run_in_background for long jobs):
+  `agy -p "<self-contained brief>" --model gemini-4-hydrogen-medium --mode accept-edits --add-dir <dir> --print-timeout 900s`
+  Models (`agy models`, 2026-12-01: `gemini-3.8-flash-*` and `gemini-4-argon-*` are gone):
+  user's pick for reports is `gemini-4-hydrogen-medium` first, `gemini-4-neon-medium` if
+  Hydrogen fails. `gemini-4-carbon-*` and the orchestrators are untried. Do not pick the
+  Claude models listed there.
+- No memory, cannot ask questions: the brief must carry the three parts (§1),
+  absolute paths, the project's own rules file to read (e.g. <reports-project>
+  `CLAUDE.md` + `docs/STYLE.md`), and the facts with `path:line` it must write.
+- Verification stays with Claude (§5): exit code of `build.py`, `check.mjs` all
+  PASS, and Claude reads the `report.yaml` diff (every claim has `path:line`,
+  no invented facts). Failed → send back once with the exact defects; fails
+  twice → Claude does it directly.
+- Never give AGY: commits/pushes, product source edits, deleting files.
+
+### Codex CLI (0.142.5) — INACTIVE since 2026-09-29
+- Subscription ended 2026-09-29: do not dispatch to it. Notes below are kept only
+  in case it is re-subscribed.
+- Models: `gpt-5.5` (top) · `gpt-5.4` (mid) · `gpt-5.4-mini` (cheap). Set with `-m`.
+  Config default is `gpt-5.5` — ALWAYS pass `-m` explicitly (diagnosis.md X3).
+- Reasoning effort: `-c model_reasoning_effort="low|medium|high"`
+  (global config is `high`, and `plan_mode_reasoning_effort` is also `high`;
+  `high` is the only value verified on this install — others are documented
+  convention, 未實測).
 - Subagents: `multi_agent` feature flag is stable/true, but the invocation surface
-  is 未實測. The RELIABLE pattern is a separate worker session:
-  `codex.cmd exec -m gpt-5.5 -c model_reasoning_effort="low" "<paste the full task brief>"`.
-  `codex.cmd exec` is non-interactive: the brief must be fully self-contained
+  is 未實測. The RELIABLE pattern is a separate low-cost session:
+  `codex exec -m gpt-5.4-mini "<paste the full task brief>"`.
+  `codex exec` is non-interactive: the brief must be fully self-contained
   (include absolute paths; the delegate cannot ask questions).
 - No memory (diagnosis.md X1): the brief must contain all context; the report
   must be written to a file if the commander session needs it later.
@@ -74,10 +93,8 @@ A brief missing any part is not ready to send.
 
 ## 4. Escalation / downgrade ladder
 - **Cheap fails once** on a subtask → retry once on the MID tier with the failure
-  attached (what was tried, exact error text). In Codex this normally keeps
-  `gpt-5.5` and raises effort from low to medium/high.
-- **Mid fails the SAME subtask twice** → escalate to TOP tier (the config-selected
-  GPT-5.6 variant in Codex), attaching the full
+  attached (what was tried, exact error text).
+- **Mid fails the SAME subtask twice** → escalate to TOP tier, attaching the full
   failure trail: every attempt, every error, current hypothesis. Never escalate
   with just "it didn't work".
 - **Top tier solves it** → extract the pattern (what the fix looks like) and
@@ -85,8 +102,9 @@ A brief missing any part is not ready to send.
 - **Max two retry rounds per approach.** Two failed rounds means the approach is
   wrong, not the model — apply judgment.md §Wrong-direction (change approach or
   stop and ask), do not burn a third round.
-- Escalating across harnesses (e.g. Claude → Codex) is for independent second
-  opinions (§6), not for "my harness failed so try yours".
+- Escalating across harnesses is for independent second opinions (§6), not for
+  "my harness failed so try yours". (Codex is inactive since 2026-09-29, so
+  second opinions come from a fresh-context Sonnet agent — §5.)
 
 ## 5. Verification is never self-service
 - Docs/config written → a FRESH agent/session reads the file back against the
@@ -94,21 +112,25 @@ A brief missing any part is not ready to send.
 - Code written → tests or the app actually run; paste only the last ~20 lines of
   output as evidence.
 - High-stakes judgment (architecture choice, irreversible ops, anything the user
-  will act on) → second opinion from a different model family (Claude↔Codex),
-  or 2–3 independent answers with a judge pass picking the best.
+  will act on) → second opinion from a fresh-context Sonnet agent that did not
+  write the work (Agent tool, `model: sonnet`, templates.md T5), or 2–3
+  independent answers with a judge pass picking the best. Codex is inactive
+  since 2026-09-29.
 - The writer never verifies alone. A verification that only says "looks good"
   without per-criterion answers is void — redo it.
 
 ## 6. Cross-harness division of labor
-- **Codex CLI** — primary workflow: the configured GPT-5.6 variant commands,
-  decomposes, and
-  integrates; `gpt-5.5` executes scans, implementation, batch work, and routine
-  verification. Its sandbox (workspace-write) suits contained experiments.
-- **Claude Code** — independent adversarial reviewer for GPT-produced plans,
-  diffs, instruction changes, and high-stakes conclusions. Ask it to find flaws,
-  require severity + evidence + concrete fixes, and resolve disagreements before
-  shipping. In a Claude-led session, reverse the direction and use Codex for the
-  independent GPT-family review (lessons.md #cross-validate-with-codex).
+- **Claude Code** — primary dev harness: real subagent fleet with per-call model
+  choice, skills, MCP, per-project memory. Default home for multi-step work.
+- **Codex CLI** — INACTIVE since 2026-09-29 (subscription ended). Its roles moved:
+  second opinions → fresh-context Sonnet agent (§5); cheap batch → Claude Code
+  haiku subagent. Former roles, kept for reference: (a) independent second opinions on plans/diffs (different model
+  family = real diversity; keep prompts in English, pipe long output through
+  filters — see lessons.md #cross-validate); (b) cheap non-interactive batch via
+  `codex exec -m gpt-5.4-mini`; (c) its sandbox (workspace-write) suits contained
+  command experiments.
+- **AGY** (Google Antigravity CLI) — report updates and auxiliary verification
+  runs (§2 AGY). Claude writes the brief and verifies; AGY does the edit/build.
 - **Hermes** — rarely used. Niche strengths if ever needed: messaging-platform
   integrations, cron jobs, multi-provider model access. Keep its footprint thin;
   do not build workflows that depend on it.

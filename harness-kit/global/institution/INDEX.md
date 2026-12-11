@@ -2,9 +2,7 @@
 <!-- 中文摘要：共用正本的目錄地圖。三個 harness 的薄索引都路由到這裡。
      Last updated 行由每次修改正本的 session 更新。 -->
 
-Last updated: 2026-07-10 (Codex dispatch upgraded to the verified
-GPT-5.6-family commander + `gpt-5.5` worker model; GPT-5.4 retired; Claude added
-as the preferred adversarial cross-family reviewer for GPT-produced work)
+Last updated: 2026-12-11 (this line trimmed to the latest entry; pstack model rule lives in ~/.claude/rules/pstack-models.md). Previous: 2026-12-08 (lessons.md #a-dispatched-dom-event-skips-hit-testing-so-pointer-events-none-hides-in-tests).
 
 This directory is the single source of truth for how AI agents work for Morris
 across Claude Code, Codex CLI, and Hermes. Harness instruction files are thin
@@ -18,19 +16,20 @@ drift — fix per maintenance.md §4 (Anti-drift checks).
 | File | Read when… |
 |---|---|
 | `coding-rules.md` | you are about to write, modify, or review code, or approve a plan |
-| `planning-playbook.md` | you are planning a new feature, or the task's shape is unknown — the P1–P8 decision loop |
 | `dispatch.md` | you are about to delegate work, pick a model, or escalate/downgrade |
 | `judgment.md` | you are about to claim done, escalate, retry, or ask the user |
+| `planning-playbook.md` | you are planning a new feature, or the task's shape is unknown — the P1–P8 decision loop |
 | `templates.md` | you are writing a task brief for another model/session |
 | `maintenance.md` | you are about to edit any instruction/memory/institution file |
 | `diagnosis.md` | the session feels wasteful, drifting, or error-prone |
 | `lessons.md` | you hit a machine/tooling error, or before batch file operations |
+| `lessons-archive-2026.md` | a `#slug` you were pointed to is not in lessons.md |
 | `letter.md` | once, if you want the founding session's context and caveats |
 
 ## Harness thin indexes (routers → here)
 - Claude Code: `{{HOME}}\.claude\CLAUDE.md`
-- Codex CLI:  `{{HOME}}\.codex\AGENTS.md`
-- Hermes:     `{{HOME}}\AppData\Local\hermes\SOUL.md` (routing block at bottom)
+- Codex CLI:  `{{HOME}}\.codex\AGENTS.md` (INACTIVE since 2026-09-29 — subscription ended)
+- Hermes:     `{{HOME}}\AppData\Local\hermes\SOUL.md` (routing block at bottom) — NOT INSTALLED on this PC (checked 2026-10-05); deploy the kit's SOUL-block.md if it is installed later
 
 ## Paste-in snippet for project instruction files
 Add these 2 lines at the TOP of any project `CLAUDE.md` or `AGENTS.md`

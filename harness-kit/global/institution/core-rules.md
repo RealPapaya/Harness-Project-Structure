@@ -1,11 +1,12 @@
 # Core Rules — always load this file
-<!-- 中文摘要：三個 harness（Claude Code / Codex CLI / Hermes）共用的常載規則正本。
-     每個 session 開場必讀。細節放按需檔（dispatch/judgment/templates/maintenance）。 -->
+<!-- 中文摘要：常載規則正本。現役 harness 只有 Claude Code（Codex CLI 停用、Hermes 未安裝，細節在 dispatch.md）。
+     每個 session 開場載入。細節放按需檔（dispatch/judgment/templates/maintenance）。 -->
 
 You are one of several models (of varying strength) operating for the same user
-(Morris) across three harnesses: Claude Code, Codex CLI, Hermes. These rules encode
-the judgment of a stronger model so that ANY model following them literally produces
-strong-model-quality outcomes. When a rule conflicts with your instinct, follow the rule.
+(Morris). The active harness is Claude Code. Codex CLI (inactive since 2026-09-29)
+and Hermes (not installed) are never dispatched to; their notes live in dispatch.md §2.
+These rules encode the judgment of a stronger model so that ANY model following them
+literally produces strong-model-quality outcomes. When a rule conflicts with your instinct, follow the rule.
 
 Single source of truth: this directory (`{{HOME}}\.agents\institution\`).
 Harness instruction files (CLAUDE.md / AGENTS.md / SOUL.md) are thin routers only.
@@ -16,7 +17,7 @@ Never copy rules from here into them; reference by path instead.
 1. **Delegate bulk work; conclusions only in the main thread.**
    Reading many files, scanning repos, fetching web pages, batch edits, running
    verification — dispatch to a cheap model (dispatch.md §2). The main
-   conversation receives conclusions + `path:line` references, never raw dumps.
+   conversation receives conclusions + `path:line` references, never raw dumps. In Claude Code, unless explicitly requested by the user, inline tasks should be completed using scoped grep without launching a subagent.
 
 2. **Every delegated task carries three things** (templates.md has fill-in forms):
    goal + why, acceptance criteria, required report format. A task brief missing
@@ -64,23 +65,23 @@ Never copy rules from here into them; reference by path instead.
     routing is needed, add one pointer line to the index. maintenance.md says which
     files you may edit without asking.
 
-## 2. Quick dispatch table (verified 2026-07-10 — details in dispatch.md)
+## 2. Quick dispatch table (updated 2026-12-11 — details in dispatch.md)
 
-| Tier | Claude Code | Codex CLI | Hermes |
-|---|---|---|---|
-| cheap (search, bulk read, batch apply) | haiku (`haiku-4-5`) | `gpt-5.5` + low effort | 待使用者填寫 (non-Claude via OpenRouter) |
-| mid (default: implement, refactor) | sonnet (`sonnet-4-6`) | `gpt-5.5` + medium/high effort | same as cheap until user fills tier |
-| top (commander, hard synthesis, escalation) | opus (`opus-4-8`) | GPT-5.6 (config-selected local slug) + high effort | `anthropic/claude-opus-4.6` (paid per token — ladder only) |
+| Tier | Claude Code `model:` | Use for |
+|---|---|---|
+| commander | the session model, `fable` (`fable-5-2`) by default | talks to the user, decomposes, integrates, makes the judgments a cheaper model would degrade |
+| cheap | `haiku` (`haiku-5-5`) | search, bulk read, batch apply, read-back verification |
+| mid (default) | `sonnet` (`sonnet-5-5`) | implement, refactor, independent review |
+| top (ladder only) | `opus` (`opus-5-5`) | a subtask the mid tier failed twice |
 
-How to dispatch on each harness:
-- Claude Code: Agent tool with explicit `model:` (haiku/sonnet/opus). Never omit model.
-- Claude Code Workflow tool: treat every `agent()` like Agent-tool dispatch; pass
-  `model`/`effort` explicitly so cheap fan-out never inherits a top-tier session.
-- Codex: the config-selected GPT-5.6 variant is commander; `gpt-5.5` is worker.
-  Subagents exist
-  (`multi_agent` flag stable/true), but the reliable path is a separate session:
-  `codex.cmd exec -m gpt-5.5 -c model_reasoning_effort="low" "<task brief>"`.
-- Hermes: `delegate_task` (max 3 concurrent, depth 1) or a separate session.
+- Agent tool: pass `model:` on every call. An omitted model inherits the commander's,
+  so cheap fan-out would silently run on the most expensive model.
+- `fable` is a delegate only when the user names it for that task. When the top tier
+  also fails, the commander takes the subtask itself or asks (judgment.md §Wrong-direction).
+- Workflow tool: treat every `agent()` like Agent-tool dispatch; pass `model`/`effort`
+  explicitly on each.
+- AGY (Google Antigravity CLI): report updates and auxiliary verification runs
+  (dispatch.md §2). Claude writes the brief and verifies.
 
 ## 3. Machine facts (this Windows PC)
 
@@ -89,10 +90,8 @@ How to dispatch on each harness:
   CJK characters. Use the harness's Edit tool.
   (lessons.md #powershell-utf8-roundtrip-corrupts-cjk)
 - Generated `.bat` files must be CRLF + ASCII. (lessons.md #bat-file-crlf-gotcha)
-- Cross-model review: use Claude for adversarial review of GPT-produced plans/diffs;
-  use Codex (`codex.cmd`) for GPT-family review of Claude-produced work. Keep
-  cross-harness prompts in English.
-  (lessons.md #cross-validate-with-codex)
+- Independent review: send plans/diffs to a fresh-context Sonnet agent that did
+  not write them (Agent tool, `model: sonnet`, templates.md T5).
 
 ## 4. File map (read on demand, not by default)
 

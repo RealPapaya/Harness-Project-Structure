@@ -10,7 +10,7 @@ tasks (one-line fix with an obvious test), apply §3 and §6 and skip the ceremo
   interpretations exist, name them — never pick one silently.
 - If a simpler approach than the requested one exists, say so before building.
 - Interactive session + the choice is taste/irreversible → ask per judgment.md §Ask.
-- NON-INTERACTIVE delegate (e.g. a `codex exec` run — it cannot ask anything):
+- NON-INTERACTIVE delegate (e.g. a background subagent — it cannot ask anything):
   write every assumption into the report AND pick the most reversible option.
 
 ✔ "Assuming 'user list' means paginated API users, not the admin table. If you
@@ -89,8 +89,9 @@ Trigger — a plan meets ANY of:
 - introduces a dependency, schema change, or anything hard to reverse;
 - the author's confidence is not high.
 Then, BEFORE implementation:
-1. Send the plan to a DIFFERENT model family for review (templates.md T5 —
-   Claude-family work goes to Codex, and vice versa; see dispatch.md §6).
+1. Send the plan to a fresh-context Sonnet agent that did not write it
+   (templates.md T5; Claude Code Agent tool, `model: sonnet`; see dispatch.md §5).
+   Codex is no longer subscribed (2026-09-29).
 2. The reviewer answers: simpler alternative? hidden coupling? missing
    verify-step? wrong assumption?
 3. Findings are resolved or explicitly accepted (with reason) before code is
@@ -100,3 +101,28 @@ Then, BEFORE implementation:
   pattern (§4) is used → 2-file plan implemented.
 ✘ "The plan is straightforward, skipping review" on a 6-file change — that
   sentence is the trigger firing, not an exemption.
+
+## §8. Minimum diff — no comments, no whitespace churn
+The user reviews diffs against upstream trees and forwards them to other owners,
+so diff size is read as change size.
+- **No explanatory comments in code.** Do not narrate reasoning, cite sources, or
+  record verification results in the file. That goes in the commit message, the
+  report, or memory. A section banner that already matches the file's own
+  convention is fine; new prose is not.
+  Project carve-out (decided 2026-09-29): <project> keeps short English
+  comments that state *why* and cite its rule anchors (`§x.y`). Narration, dates,
+  verification results and pointers to agent memory stay forbidden there too.
+- **Never touch existing whitespace.** No trailing-space cleanup, no re-indenting
+  untouched lines, no blank-line churn. Edit tools often strip trailing
+  whitespace from a line you rewrite — restore it at byte level if so.
+- **Verify before claiming done:** `git diff --stat <base>` and
+  `git diff --stat -w <base>` must match, except where indentation genuinely had
+  to change (a line leaving an `if`/`else` body). Also run `git diff --check`.
+- **Re-check every `path:line` citation AFTER the last edit.** Removing comment
+  lines shifts every line below them, silently invalidating citations written
+  earlier in the same session.
+
+✔ 20-line functional change ships as a 20-line diff; the reasoning lives in the
+  commit message.
+✘ Same change ships as 60 lines because half is commentary and reformatting —
+  the reviewer must audit noise to find the logic.

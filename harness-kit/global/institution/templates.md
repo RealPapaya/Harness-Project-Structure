@@ -24,6 +24,12 @@ CONSTRAINTS: follow existing code style; touch only {allowed area}; new logic in
     isolated modules where possible; do not modify {forbidden files}.
 ACCEPTANCE: {observable behavior}; {test command} passes; no changes outside
     the allowed area (`git status` clean elsewhere).
+BUDGET: about 80 tool calls (or context past ~150k). If the task is not done
+    by then, stop at a green point (tests pass), write a <=40-line handoff note
+    (done / left / files + line ranges / gotchas) to {note path} and return; a
+    fresh agent continues from it. Edit whole blocks, not line by line; test
+    output to a file, read summary + failures; grep before Read, read by section.
+    (Cost = steps x context; lessons.md #subagent-cost-is-steps-times-context.)
 REPORT: files changed as `path:line-range — what`; last ~20 lines of the test
     run; anything skipped or uncertain, explicitly listed. Do not paste diffs.
 ```
@@ -35,6 +41,12 @@ CONSTRAINTS: behavior must not change; {test command} is the safety net —
     run BEFORE (record baseline) and AFTER.
 ACCEPTANCE: before/after test results identical; {structural goal} achieved
     (e.g. "no file >300 lines", "module X no longer imports Y").
+BUDGET: about 80 tool calls (or context past ~150k). If the task is not done
+    by then, stop at a green point (tests pass), write a <=40-line handoff note
+    (done / left / files + line ranges / gotchas) to {note path} and return; a
+    fresh agent continues from it. Edit whole blocks, not line by line; test
+    output to a file, read summary + failures; grep before Read, read by section.
+    (Cost = steps x context; lessons.md #subagent-cost-is-steps-times-context.)
 REPORT: baseline vs after test summary; files changed as `path — what moved
     where`; any behavior difference found = STOP and report, do not adapt tests.
 ```
@@ -66,14 +78,10 @@ REPORT: findings list sorted by severity, max 30 lines (overflow to file).
 ## Dispatching a template, per harness
 - **Claude Code**: Agent tool; template text as the prompt; set `model:` per the
   tier table (T1 cheap; T2/T3 mid; T4 cheap-to-mid; T5 mid, or top for high-stakes).
-  Parallel Agent calls are fine for independent briefs.
-- **Codex CLI**: worker session = `codex.cmd exec -m gpt-5.5 -c
-  model_reasoning_effort="{low|medium|high}" "<entire filled template>"`.
-  Reserve the config-selected GPT-5.6 variant for the commander, hard synthesis,
-  and escalation.
-  Non-interactive — double-check the brief is self-contained. Add
-  `-C {project dir}` to set the working root. For a second-opinion review (T5),
-  use Claude on GPT-produced work, or Codex on Claude-produced work.
+  Parallel Agent calls are fine for independent briefs. For a second-opinion
+  review (T5), a fresh-context `model: sonnet` agent that did not write the
+  plan/diff is the standard pattern.
+- **Codex CLI**: INACTIVE since 2026-09-29 (subscription ended) — do not dispatch.
 - **Hermes**: `delegate_task` with the filled template (max 3 concurrent), or an
   ordinary session pasted with the template. Confirm the model tier first —
   default is paid opus (dispatch.md §2).
