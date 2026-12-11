@@ -13,7 +13,7 @@ file lives in. `<HOME>` = the current user's home directory (Windows:
 paths shown; on Unix use `~/.agents/institution/` etc. with forward slashes.
 
 ## Step 1 — copy the institution
-Copy `<KIT>\global\institution\*` (10 .md files) to `<HOME>\.agents\institution\`
+Copy `<KIT>\global\institution\*` (11 .md files) to `<HOME>\.agents\institution\`
 (create the directory). If the target already has files, apply the Git-aware
 backup rule from maintenance.md section 1: skip `.bak` only when every
 existing target file is Git-tracked; otherwise back the whole target
@@ -52,7 +52,7 @@ Templates are in `<KIT>\global\indexes\`.
 ## Step 4 — verify (do not skip)
 1. Read back each installed file; confirm it points to
    `<HOME>\.agents\institution\` and contains no `{{HOME}}`.
-2. Confirm all 10 institution files exist and each still starts with a
+2. Confirm all 11 institution files exist and each still starts with a
    `<!-- 中文摘要` comment (proves no encoding corruption).
 3. Codex load test (skip and mark N/A in the report if Codex CLI is not
    installed on this machine): run

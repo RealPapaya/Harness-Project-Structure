@@ -14,7 +14,7 @@ harness-kit\
 ├─ README.md                ← you are here
 ├─ global\
 │  ├─ INSTALL.md            ← give this file to any agent on a new machine
-│  ├─ institution\          ← the 10 canon files ({{HOME}} placeholders inside)
+│  ├─ institution\          ← the 11 canon files ({{HOME}} placeholders inside)
 │  └─ indexes\              ← thin-index templates for the 3 harnesses
 └─ project-template\
    ├─ APPLY.md              ← give this to an agent to wire up one project
