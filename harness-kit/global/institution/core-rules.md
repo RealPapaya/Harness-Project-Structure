@@ -105,4 +105,6 @@ How to dispatch on each harness:
 - `maintenance.md` — who may edit what, lesson format, sync + anti-drift protocol
 - `diagnosis.md` — top failure modes per harness with fixes
 - `lessons.md` — accumulated machine-global lessons
+- `writing.md` — prose a human will read (README, docs, PR text, resume, posts):
+  reader, one arguable claim, own evidence, AI patterns to cut
 - `letter.md` — context from the founding session (read once when curious)
